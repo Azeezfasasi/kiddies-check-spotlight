@@ -48,7 +48,7 @@ export function DataTable({ title, kind, kpi, rows, band, hrefFor, onPrefetch }:
 
   return (
     <section className="min-w-0 flex-1">
-      <div className="flex items-center gap-2 border-b border-line px-3 py-3">
+      <div className="flex items-center gap-2 border-b border-line px-3 py-2.5">
         {searching ? (
           <label className="flex flex-1 items-center gap-2 rounded-md border border-line px-2">
             <SearchIcon size={16} className="text-muted" />
@@ -71,7 +71,7 @@ export function DataTable({ title, kind, kpi, rows, band, hrefFor, onPrefetch }:
           </label>
         ) : (
           <>
-            <h3 className="flex-1 text-sm text-muted">
+            <h3 className="flex-1 text-sm font-semibold text-ink">
               {title} ({visible.length === rows.length ? rows.length : `${visible.length} of ${rows.length}`})
             </h3>
             <button onClick={() => setSearching(true)} aria-label={`Search ${title}`} className="rounded p-1.5 hover:bg-canvas">
@@ -85,13 +85,13 @@ export function DataTable({ title, kind, kpi, rows, band, hrefFor, onPrefetch }:
               <button
                 key={col.key}
                 onClick={() => setAscending((a) => !a)}
-                className="flex w-24 items-center justify-center gap-1 text-sm hover:text-brand"
+                className="flex w-24 items-center justify-center gap-1 text-xs font-semibold tracking-wide text-muted uppercase hover:text-brand"
                 aria-label={`Sort by ${col.label}, ${ascending ? "lowest first" : "highest first"}`}
               >
                 {ascending ? <ArrowUp size={14} /> : <ArrowDown size={14} />} {col.label}
               </button>
             ) : (
-              <span key={col.key} className="hidden w-24 text-center text-sm text-muted sm:block">
+              <span key={col.key} className="hidden w-24 text-center text-xs font-semibold tracking-wide text-muted uppercase sm:block">
                 {col.label}
               </span>
             )
@@ -107,8 +107,8 @@ export function DataTable({ title, kind, kpi, rows, band, hrefFor, onPrefetch }:
             const href = hrefFor(row);
             const content = (
               <>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink/70 text-white">
-                  <Avatar size={20} />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+                  <Avatar size={18} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{row.name}</span>
@@ -125,10 +125,11 @@ export function DataTable({ title, kind, kpi, rows, band, hrefFor, onPrefetch }:
                     return (
                       <span key={col.key} className={`w-24 justify-center px-1.5 ${i === 0 ? "flex" : "hidden sm:flex"}`}>
                         <span
-                          className={`flex h-9 w-full items-center justify-center rounded-md text-sm ${
-                            i === 0 && status !== "none" ? style.solid : `border bg-surface ${style.outline}`
+                          className={`tabular flex h-8 w-full items-center justify-center gap-1.5 rounded-full text-sm font-semibold ${
+                            i === 0 ? style.soft : `border bg-surface ${style.outline} font-medium`
                           }`}
                         >
+                          {i === 0 && status !== "none" && <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden />}
                           {formatPct(value)}
                         </span>
                       </span>
@@ -137,7 +138,7 @@ export function DataTable({ title, kind, kpi, rows, band, hrefFor, onPrefetch }:
                 </span>
               </>
             );
-            const className = "flex items-center gap-3 border-b border-line px-3 py-3";
+            const className = "flex items-center gap-3 border-b border-line px-3 py-2.5 last:border-b-0";
             return (
               <li key={row.id}>
                 {href ? (

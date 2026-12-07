@@ -2,7 +2,7 @@
 
 ## Live Demo: https://spotlight.kiddiescheck.org
 
-An analytics dashboard for Kiddies Check. Directors, school leaders and administrators see attendance and assessment KPIs across their schools, then drill down: **network → school → arm**.
+An analytics dashboard for Kiddies Check. Directors, school leaders and administrators see pupil attendance, staff attendance and assessment KPIs across their schools, with the best school, teacher and student of the week, then drill down: **network → school → arm**.
 
 Spotlight has no backend or database of its own. Everything comes from the Kiddies Check API, proxied through `/api/kc/*`.
 
@@ -62,8 +62,9 @@ src/
     providers.tsx          SWR (persisted cache) + auth + service worker registration
   components/
     Dashboard.tsx          composes one level: reads URL state, loads the view, wires panels
-    layout/                TopBar (breadcrumbs, Day/Week/Term, prev/next), Drawer
-    kpi/                   KpiPanel, KpiCard
+    layout/                TopBar (brand, breadcrumbs, search, account), PageHeader (title, Day/Week/Term, prev/next), Drawer
+    highlights/            Stars of the week: best school, teacher and student
+    kpi/                   KpiTiles (Pupils and Staff KPIs with status, change and trend)
     metric/                MetricView, RadialGauge, BarChart
     table/                 PerformanceBands, DataTable (search, sort, band filter)
     info/                  InfoPanel, Collapsible (map + Google Maps link at school level)

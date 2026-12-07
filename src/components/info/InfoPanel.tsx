@@ -75,20 +75,20 @@ export function InfoPanel({ view, hrefFor }: Props) {
 
   return (
     <aside aria-label="Info" className="flex flex-col gap-4 p-5">
-      <h2 className="flex items-center justify-center gap-2 text-lg font-semibold">
-        <InfoIcon size={18} className="text-brand" /> Info
+      <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+        <InfoIcon size={14} /> Profile
       </h2>
       <div className="flex flex-col items-center gap-2 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-white">
+        <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-[#2f5fb8] text-white shadow-md">
           <HeaderIcon size={32} />
         </span>
-        <p className="text-xl leading-tight font-bold">{entity.name}</p>
+        <p className="text-lg leading-tight font-semibold text-ink">{entity.name}</p>
         <p className="text-xs tracking-wide text-muted uppercase">{entity.role}</p>
       </div>
 
       {entity.headTeacher && (
-        <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm shadow-sm">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink/60 text-white">
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas/60 px-4 py-3 text-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft text-brand">
             <PersonIcon size={18} />
           </span>
           <span className="min-w-0">
