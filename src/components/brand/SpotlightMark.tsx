@@ -8,7 +8,7 @@ export function SpotlightMark({ size, padding }: { size: number; padding: number
   const r = (inner - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <div style={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center", background: "#3f78ad" }}>
+    <div style={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center", background: "#1e3a8a" }}>
       <svg width={inner} height={inner} viewBox={`0 0 ${inner} ${inner}`}>
         <circle cx={inner / 2} cy={inner / 2} r={r} fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth={stroke} />
         <circle

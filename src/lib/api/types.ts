@@ -3,7 +3,7 @@
  * Mirrors kiddies-check/src/app/api/spotlight/* and /api/auth/login.
  */
 
-export type KpiKey = "assessments" | "present" | "attendanceMarked";
+export type KpiKey = "assessments" | "present" | "attendanceMarked" | "staffPresent" | "staffOnTime";
 export type Level = "network" | "school" | "arm";
 export type PeriodType = "day" | "week" | "term";
 
@@ -103,6 +103,30 @@ export interface SpotlightView {
   kpis: Record<KpiKey, KpiValue>;
   rows: { kind: "school" | "arm" | "pupil"; items: ViewRow[] };
   team: ViewRow[];
+}
+
+export interface HighlightPick {
+  id: string;
+  name: string;
+  subtitle: string | null;
+  href: { level: "school" | "arm"; id: string } | null;
+  score: number;
+  reasons: { label: string; value: string }[];
+}
+
+export interface HighlightAward {
+  winner: HighlightPick | null;
+  runnersUp: HighlightPick[];
+  rule: string;
+  empty: string;
+}
+
+/** GET /api/spotlight/highlights: best school (all-schools view only), teacher and student of the week. */
+export interface Highlights {
+  week: { label: string; start: string; end: string; days: number };
+  school: HighlightAward | null;
+  teacher: HighlightAward;
+  student: HighlightAward;
 }
 
 export type SearchResultType = "school" | "leader" | "teacher" | "arm" | "pupil";

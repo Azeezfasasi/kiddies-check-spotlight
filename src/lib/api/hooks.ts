@@ -2,7 +2,7 @@
 
 import useSWR, { preload, type Cache, type SWRConfiguration } from "swr";
 import { getData } from "./client";
-import type { Level, MeResponse, PeriodType, SearchResponse, SpotlightView } from "./types";
+import type { Highlights, Level, MeResponse, PeriodType, SearchResponse, SpotlightView } from "./types";
 
 export interface ViewParams {
   level: Level;
@@ -36,6 +36,14 @@ export function useMe() {
 
 export function useView(params: ViewParams | null) {
   return useSWR<SpotlightView>(params ? viewPath(params) : null, fetcher);
+}
+
+/** Best school, teacher and student of the week containing `date` (default: this week). */
+export function useHighlights(params: { level: Level; id: string | null; date: string | null } | null) {
+  const q = params ? new URLSearchParams({ level: params.level }) : null;
+  if (params?.id) q!.set("id", params.id);
+  if (params?.date) q!.set("date", params.date);
+  return useSWR<Highlights>(q ? `/spotlight/highlights?${q}` : null, fetcher, { revalidateOnFocus: false });
 }
 
 /** Warm the cache for a view the user is likely to open next (hovering a row). */

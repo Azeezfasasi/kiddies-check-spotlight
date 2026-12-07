@@ -3,19 +3,30 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  --color-brand: #3f78ad;
-  --color-brand-dark: #2f5f8c;
-  --color-brand-soft: #e6eef6;
-  --color-good: #27a243;
-  --color-warn: #f08c00;
-  --color-bad: #e2231a;
-  --color-none-fill: #c5cad1;
+  /* Kiddies Check navy */
+  --color-brand: #1e3a8a;
+  --color-brand-dark: #13224d;
+  --color-brand-soft: #eaf2fd;
+  --color-accent: #f5b83d;
 
-  --color-canvas: #ececec;
+  --color-good: #16a34a;
+  --color-good-soft: #e8f7ee;
+  --color-good-ink: #166534;
+  --color-warn: #e08a00;
+  --color-warn-soft: #fff4e0;
+  --color-warn-ink: #92400e;
+  --color-bad: #dc2626;
+  --color-bad-soft: #fdecec;
+  --color-bad-ink: #991b1b;
+  --color-none-fill: #cbd5e1;
+
+  --color-canvas: #f4f6fa;
   --color-surface: #ffffff;
-  --color-line: #dfe2e6;
-  --color-ink: #1f2328;
-  --color-muted: #6b7280;
+  --color-line: #e4e8ef;
+  --color-ink: #13224d;
+  --color-muted: #64748b;
+
+  --shadow-card: 0 1px 2px rgb(19 34 77 / 0.04), 0 4px 16px -8px rgb(19 34 77 / 0.12);
 }
 
 html,
@@ -24,6 +35,7 @@ body {
 }
 
 body {
+  font-feature-settings: "cv11", "ss01";
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -43,4 +55,16 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* A card: white surface, hairline border, soft shadow */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }

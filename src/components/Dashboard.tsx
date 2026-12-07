@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { prefetchView, useView } from "@/lib/api/hooks";
+import { prefetchView, useHighlights, useView } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/client";
-import type { Breadcrumb, KpiKey, Level, PeriodType, ViewRow } from "@/lib/api/types";
+import type { Breadcrumb, HighlightPick, KpiKey, Level, PeriodType, ViewRow } from "@/lib/api/types";
 import { hrefFor, query, readState, type DashState, type Tab } from "@/lib/nav";
 import type { BandKey } from "@/lib/kpis";
-import { TopBar } from "./layout/TopBar";
+import { PageHeader, TopBar } from "./layout/TopBar";
 import { Drawer } from "./layout/Drawer";
-import { KpiPanel } from "./kpi/KpiPanel";
+import { KpiTiles } from "./kpi/KpiTiles";
+import { Highlights } from "./highlights/Highlights";
 import { MetricView } from "./metric/MetricView";
 import { PerformanceBands } from "./table/PerformanceBands";
 import { DataTable } from "./table/DataTable";
@@ -36,14 +37,14 @@ export function Dashboard({ level, id }: { level: Level; id: string | null }) {
   const { data: view, error, isValidating, mutate } = useView({ level, id, period: state.period, date: state.date });
   // keepPreviousData can briefly show the previous level; only trust data for this level
   const current = view && view.level === level && (level === "network" || view.entity.id === id) ? view : undefined;
+  // Stars of the week follow the week of the date on screen
+  const highlights = useHighlights({ level, id, date: state.date });
 
-  const [kpiDrawer, setKpiDrawer] = useState(false);
   const [infoDrawer, setInfoDrawer] = useState(false);
   const [band, setBand] = useState<BandKey | null>(null);
 
   // Following a link inside a drawer should reveal the new view, not leave the drawer over it
   useEffect(() => {
-    setKpiDrawer(false);
     setInfoDrawer(false);
     setBand(null);
   }, [pathname]);
@@ -59,7 +60,6 @@ export function Dashboard({ level, id }: { level: Level; id: string | null }) {
 
   const selectKpi = (kpi: KpiKey) => {
     setBand(null);
-    setKpiDrawer(false);
     update({ kpi }, "replace");
   };
   // Switching Day/Week/Term opens today when the period on screen includes today.
@@ -80,6 +80,7 @@ export function Dashboard({ level, id }: { level: Level; id: string | null }) {
   };
 
   const rowHref = (row: ViewRow) => (row.href ? hrefFor(row.href.level, row.href.id, state) : null);
+  const pickHref = (p: HighlightPick) => (p.href ? hrefFor(p.href.level, p.href.id, state) : null);
   const crumbHref = (c: Breadcrumb) => hrefFor(c.level, c.id, state);
   const prefetch = (row: ViewRow) =>
     row.href && prefetchView({ level: row.href.level, id: row.href.id, period: state.period, date: state.date });
@@ -91,94 +92,107 @@ export function Dashboard({ level, id }: { level: Level; id: string | null }) {
   if (error && !view) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
-        <div className="w-full max-w-lg rounded-xl bg-surface shadow-sm">
+        <div className="card w-full max-w-lg">
           <ErrorState error={error} onRetry={() => mutate()} />
         </div>
       </div>
     );
   }
 
-  const kpiPanel = <KpiPanel kpis={current?.kpis} active={state.kpi} onSelect={selectKpi} />;
+  const title = current ? (level === "network" ? current.breadcrumbs.at(-1)?.name ?? "All schools" : current.entity.name) : undefined;
+  const subtitle = current
+    ? level === "network"
+      ? `${current.counts.schools ?? 0} schools · ${(current.counts.pupils ?? 0).toLocaleString("en-US")} pupils · ${current.counts.teachers ?? 0} teachers`
+      : level === "school"
+        ? [current.entity.headTeacher?.name ? `Head teacher ${current.entity.headTeacher.name}` : null, `${(current.counts.pupils ?? 0).toLocaleString("en-US")} pupils`, `${current.counts.arms ?? 0} arms`]
+            .filter(Boolean)
+            .join(" · ")
+        : [current.entity.role, current.entity.headTeacher?.name ? `Class teacher ${current.entity.headTeacher.name}` : null, `${current.counts.pupils ?? 0} pupils`].filter(Boolean).join(" · ")
+    : undefined;
+
   const infoPanel = <InfoPanel view={current} hrefFor={rowHref} />;
 
   return (
-    <div className="flex min-h-screen flex-col pb-4">
+    <div className="flex min-h-screen flex-col pb-10">
       <TopBar
         breadcrumbs={current?.breadcrumbs}
         crumbHref={crumbHref}
         searchHref={(r) => hrefFor(r.href.level, r.href.id, state)}
-        period={current?.period}
-        periodType={state.period}
-        onPeriodType={selectPeriod}
-        onDate={selectDate}
-        onOpenKpis={() => setKpiDrawer(true)}
         onOpenInfo={() => setInfoDrawer(true)}
         onLogout={logout}
-        refreshing={isValidating && !!current}
       />
 
-      {error && view && (
-        <p role="status" className="mx-3 mt-3 flex items-center gap-2 rounded-lg bg-warn/10 px-4 py-2 text-sm text-ink sm:mx-5">
-          {offline && <OfflineIcon size={16} />}
-          {offline ? "You're offline. Showing the last data loaded for this view." : `Couldn't refresh: ${error.message}`}
-        </p>
-      )}
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 px-3 pt-6 sm:px-6">
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          period={current?.period}
+          periodType={state.period}
+          onPeriodType={selectPeriod}
+          onDate={selectDate}
+          refreshing={isValidating && !!current}
+        />
 
-      <div className="mt-4 grid flex-1 gap-4 px-3 sm:px-5 lg:grid-cols-[250px_minmax(0,1fr)_290px]">
-        <div className="scroll-thin hidden self-start rounded-xl bg-surface shadow-sm lg:sticky lg:top-4 lg:block lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
-          {kpiPanel}
-        </div>
+        {error && view && (
+          <p role="status" className="flex items-center gap-2 rounded-xl border border-warn/30 bg-warn-soft px-4 py-2.5 text-sm text-warn-ink">
+            {offline && <OfflineIcon size={16} />}
+            {offline ? "You're offline. Showing the last data loaded for this view." : `Couldn't refresh: ${error.message}`}
+          </p>
+        )}
 
-        <main className="min-w-0 overflow-hidden rounded-xl bg-surface shadow-sm">
-          <MetricView kpi={state.kpi} value={current?.kpis[state.kpi]} period={current?.period} onDrill={drillToDate} />
+        <Highlights data={highlights.data} loading={highlights.isLoading} hrefFor={pickHref} />
 
-          <div role="tablist" className="grid grid-cols-2 border-b border-line text-sm tracking-wide uppercase">
-            {(["rows", "team"] as Tab[]).map((tab) => (
-              <button
-                key={tab}
-                role="tab"
-                aria-selected={state.tab === tab}
-                onClick={() => selectTab(tab)}
-                className={`py-3 ${state.tab === tab ? "border-b-2 border-brand text-brand" : "text-muted hover:text-ink"}`}
-              >
-                {tab === "rows" ? rowsTitle : "Team"}
-              </button>
-            ))}
-          </div>
+        <KpiTiles kpis={current?.kpis} period={current?.period} active={state.kpi} onSelect={selectKpi} />
 
-          {current ? (
-            <div className="flex flex-col gap-4 p-3 sm:p-5 xl:flex-row xl:items-start">
-              <div className="xl:w-64 xl:shrink-0">
-                <PerformanceBands kpi={state.kpi} rows={tableRows} selected={band} onSelect={setBand} />
-              </div>
-              <DataTable
-                key={`${level}-${id}-${state.tab}`}
-                title={state.tab === "team" ? "Team" : rowsTitle}
-                kind={state.tab === "team" ? "person" : current.rows.kind}
-                kpi={state.kpi}
-                rows={tableRows}
-                band={band}
-                hrefFor={rowHref}
-                onPrefetch={prefetch}
-              />
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3 p-5">
-              {Array.from({ length: 5 }, (_, i) => (
-                <Skeleton key={i} className="h-14" />
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <main className="card min-w-0 overflow-hidden">
+            <MetricView kpi={state.kpi} value={current?.kpis[state.kpi]} period={current?.period} onDrill={drillToDate} />
+
+            <div role="tablist" className="flex gap-1 border-y border-line bg-canvas/60 px-3 pt-2 sm:px-5">
+              {(["rows", "team"] as Tab[]).map((tab) => (
+                <button
+                  key={tab}
+                  role="tab"
+                  aria-selected={state.tab === tab}
+                  onClick={() => selectTab(tab)}
+                  className={`-mb-px rounded-t-lg border px-4 py-2 text-sm font-medium transition ${
+                    state.tab === tab ? "border-line border-b-surface bg-surface text-brand" : "border-transparent text-muted hover:text-ink"
+                  }`}
+                >
+                  {tab === "rows" ? rowsTitle : "Team"}
+                </button>
               ))}
             </div>
-          )}
-        </main>
 
-        <div className="scroll-thin hidden self-start rounded-xl bg-surface shadow-sm lg:sticky lg:top-4 lg:block lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
-          {infoPanel}
+            {current ? (
+              <div className="flex flex-col gap-4 p-3 sm:p-5 2xl:flex-row 2xl:items-start">
+                <div className="2xl:w-64 2xl:shrink-0">
+                  <PerformanceBands kpi={state.kpi} rows={tableRows} selected={band} onSelect={setBand} />
+                </div>
+                <DataTable
+                  key={`${level}-${id}-${state.tab}`}
+                  title={state.tab === "team" ? "Team" : rowsTitle}
+                  kind={state.tab === "team" ? "person" : current.rows.kind}
+                  kpi={state.kpi}
+                  rows={tableRows}
+                  band={band}
+                  hrefFor={rowHref}
+                  onPrefetch={prefetch}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3 p-5">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <Skeleton key={i} className="h-14" />
+                ))}
+              </div>
+            )}
+          </main>
+
+          <div className="card scroll-thin hidden self-start xl:sticky xl:top-20 xl:block xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">{infoPanel}</div>
         </div>
       </div>
 
-      <Drawer open={kpiDrawer} side="left" label="KPIs" onClose={() => setKpiDrawer(false)}>
-        {kpiPanel}
-      </Drawer>
       <Drawer open={infoDrawer} side="right" label="Info" onClose={() => setInfoDrawer(false)}>
         {infoPanel}
       </Drawer>

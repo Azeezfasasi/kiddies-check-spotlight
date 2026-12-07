@@ -1,4 +1,4 @@
-import { KPI_BY_KEY, statusOf } from "@/lib/kpis";
+import { KPI_BY_KEY, STATUS_LABEL, STATUS_STYLES, statusOf } from "@/lib/kpis";
 import type { KpiKey, KpiValue, Period } from "@/lib/api/types";
 import { TrendDown, TrendUp } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/states";
@@ -18,23 +18,24 @@ function Trend({ value, previous, label }: { value: number | null; previous: num
   const diff = Math.round(value - previous);
   const Icon = diff > 0 ? TrendUp : TrendDown;
   return (
-    <p className={`flex items-center gap-1 text-xs ${diff > 0 ? "text-good" : diff < 0 ? "text-bad" : "text-muted"}`}>
+    <p className={`flex items-center gap-1 text-xs font-medium ${diff > 0 ? "text-good" : diff < 0 ? "text-bad" : "text-muted"}`}>
       {diff === 0 ? <span aria-hidden>=</span> : <Icon size={14} />}
       <span>
         {diff > 0 ? "+" : diff < 0 ? "−" : ""}
-        {Math.abs(diff)} {label}
+        {Math.abs(diff)} pts <span className="font-normal text-muted">{label}</span>
       </span>
     </p>
   );
 }
 
+/** The selected KPI in detail: gauge, target, comparison, sub-figures and the period's chart. */
 export function MetricView({ kpi, value, period, onDrill }: Props) {
   const def = KPI_BY_KEY[kpi];
   if (!value || !period) {
     return (
       <div className="flex flex-col items-center gap-6 p-6 md:flex-row md:justify-around">
-        <Skeleton className="h-28 w-64" />
-        <Skeleton className="h-36 w-full max-w-md" />
+        <Skeleton className="h-32 w-72" />
+        <Skeleton className="h-40 w-full max-w-lg" />
       </div>
     );
   }
@@ -55,14 +56,16 @@ export function MetricView({ kpi, value, period, onDrill }: Props) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-8 px-4 py-6 lg:flex-row lg:justify-around">
-      <div className="flex flex-col items-center gap-4">
-        <div className="flex items-center gap-4">
+    <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-5">
           <RadialGauge value={value.value} status={status} />
-          <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-semibold" title={def.description}>
-              {def.label}
-            </h2>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold text-ink">{def.label}</h2>
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLES[status].soft}`}>{STATUS_LABEL[status]}</span>
+            </div>
+            <p className="text-xs text-muted">Target {def.targets.meeting}% · Excellent {def.targets.exceeds}%+</p>
             {period.comparison ? (
               <Trend value={value.value} previous={value.previous} label={period.comparison.label} />
             ) : (
@@ -70,20 +73,19 @@ export function MetricView({ kpi, value, period, onDrill }: Props) {
             )}
           </div>
         </div>
+        <p className="text-sm leading-relaxed text-muted">{def.description}</p>
         {value.detail.length > 0 && (
-          <ul className="flex flex-wrap justify-center gap-2">
+          <ul className="grid grid-cols-2 gap-2">
             {value.detail.map((d) => (
-              <li key={d.label} className="flex items-baseline gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 shadow-sm">
-                <span className="text-sm font-semibold">{d.value}</span>
-                <span className="text-xs text-muted">{d.label}</span>
+              <li key={d.label} className="rounded-xl border border-line bg-canvas/60 px-3 py-2">
+                <span className="tabular block text-base font-semibold text-ink">{d.value}</span>
+                <span className="block text-xs text-muted">{d.label}</span>
               </li>
             ))}
           </ul>
         )}
       </div>
-      {bars.length > 0 && (
-        <BarChart bars={bars} axisLabel={period.type === "term" ? "Week" : "Day"} onSelect={drill} />
-      )}
+      {bars.length > 0 && <BarChart bars={bars} axisLabel={period.type === "term" ? "Week" : "Day"} onSelect={drill} />}
     </div>
   );
 }
