@@ -11,6 +11,8 @@ const ICONS: Record<KpiKey, typeof PupilsIcon> = {
   assessments: TrendUp,
 };
 
+const NO_DATA: KpiValue = { value: null, previous: null, series: [], detail: [] };
+
 /** A tiny line of the period's values, drawn in the tile's status colour. */
 function Sparkline({ values, className }: { values: (number | null)[]; className: string }) {
   const points = values.map((v, i) => ({ v, i })).filter((p): p is { v: number; i: number } => p.v !== null);
@@ -62,7 +64,8 @@ export function KpiTiles({ kpis, period, active, onSelect }: Props) {
             <div className={`grid grid-cols-2 gap-3 ${items.length === 3 ? "sm:grid-cols-3" : ""}`}>
               {items.map((k) => {
                 if (!kpis) return <Skeleton key={k.key} className="h-32 rounded-2xl" />;
-                const v = kpis[k.key];
+                // Data saved by an older version may not have every KPI yet: show it as "no data"
+                const v = kpis[k.key] ?? NO_DATA;
                 const status = statusOf(k.key, v.value);
                 const style = STATUS_STYLES[status];
                 const on = k.key === active;

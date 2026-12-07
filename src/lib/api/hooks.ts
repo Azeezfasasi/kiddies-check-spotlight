@@ -54,10 +54,18 @@ export const prefetchView = (params: ViewParams) => {
 // ---------------------------------------------------------------------------
 // Persisted cache: the most recently viewed data survives reloads and offline use.
 
-const CACHE_KEY = "spotlight.cache";
+// Bump the version whenever the shape of the API data changes, so views saved by an
+// older release (missing new fields) are thrown away instead of crashing the dashboard.
+const CACHE_KEY = "spotlight.cache.v2";
+const OLD_CACHE_KEYS = ["spotlight.cache"];
 const MAX_ENTRIES = 40;
 
 export function persistentCache(): Cache {
+  try {
+    OLD_CACHE_KEYS.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // ignore
+  }
   let entries: [string, unknown][] = [];
   try {
     entries = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");

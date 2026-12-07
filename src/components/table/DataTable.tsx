@@ -36,7 +36,7 @@ export function DataTable({ title, kind, kpi, rows, band, hrefFor, onPrefetch }:
     );
     // Rows with no data always sink to the bottom
     return filtered.sort((a, b) => {
-      const av = a.kpis[kpi], bv = b.kpis[kpi];
+      const av = a.kpis[kpi] ?? null, bv = b.kpis[kpi] ?? null;
       if (av === null && bv === null) return a.name.localeCompare(b.name);
       if (av === null) return 1;
       if (bv === null) return -1;
